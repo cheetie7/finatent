@@ -6,7 +6,7 @@ from workflows.company_research.state import CompanyResearchState
 
 def create_analyze_company_fundamentals_node(
     llm,
-    securities_api,
+    company_financials_tool,
     fundamental_analysis_tool,
 ) -> Callable[[CompanyResearchState], dict[str, CompanyFundamentalAnalysis]]:
     """创建公司基本面分析节点。"""
@@ -17,7 +17,7 @@ def create_analyze_company_fundamentals_node(
         state: CompanyResearchState,
     ) -> dict[str, CompanyFundamentalAnalysis]:
         profile = state["company_profile"]
-        company_data = securities_api.get_fundamentals(profile.ticker)
+        company_data = company_financials_tool.invoke({"ticker": profile.ticker})
         analysis_data = fundamental_analysis_tool.invoke(company_data)
         analysis = structured_llm.invoke(
             f"""根据前序研究结果和公司数据分析公司基本面。

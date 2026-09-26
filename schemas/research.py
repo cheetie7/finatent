@@ -19,8 +19,30 @@ class CompanyProfile(BaseModel):
     exchange: str  # 交易所
     industry: str  # 所属行业
     primary_business: str  # 主营业务
-    market_cap: str  # 市值
+    market_cap: float  # 市值
+    market_cap_currency: str = "CNY"  # 市值币种
+    market_cap_as_of: date  # 市值对应日期
     listing_date: date  # 上市时间
+
+
+class IndustryData(BaseModel):
+    """申万行业基础数据。"""
+
+    industry_name: str  # 行业名称
+    industry_code: str  # 行业指数代码
+    industry_level: str  # 行业层级
+    constituent_count: int  # 成分股数量
+    constituents: list[str]  # 成分股代码
+    total_market_cap: float | None  # 行业总市值
+    pe: float | None  # 行业市盈率
+    pb: float | None  # 行业市净率
+    return_1m: float | None  # 近一个月收益率
+    return_3m: float | None  # 近三个月收益率
+    return_1y: float | None  # 近一年收益率
+    revenue_growth: float | None  # 营业收入增长率
+    net_income_growth: float | None  # 归母净利润增长率
+    gross_margin: float | None  # 毛利率
+    roe: float | None  # 净资产收益率
 
 
 class IndustryAnalysis(BaseModel):
