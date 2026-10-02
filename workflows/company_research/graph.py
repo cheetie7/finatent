@@ -27,7 +27,6 @@ from workflows.company_research.state import CompanyResearchState
 
 def build_company_research_graph(
     llm,
-    fundamental_analysis_tool,
 ):
     """构建公司研究工作流。"""
 
@@ -46,7 +45,6 @@ def build_company_research_graph(
         create_analyze_company_fundamentals_node(
             llm,
             get_company_financials,
-            fundamental_analysis_tool,
         ),
     )
     graph.add_node(

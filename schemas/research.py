@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -7,7 +8,7 @@ class AnalysisContext(BaseModel):
     """本次分析使用的统一上下文。"""
 
     analysis_date: date  # 分析日期
-    forecast_horizon: str  # 预测期限
+    forecast_horizon: Literal["1 year"] = "1 year"  # 预测期限
     data_cutoff_date: date  # 数据截止日期
 
 

@@ -17,7 +17,6 @@ class _ScenarioAssumptions(BaseModel):
 
 
 class _ValuationAssumptions(BaseModel):
-    forecast_horizon: str
     bear: _ScenarioAssumptions
     base: _ScenarioAssumptions
     bull: _ScenarioAssumptions
@@ -96,6 +95,7 @@ def create_valuation_analysis_tool(llm):
         latest = company_financials.annual[0]
         assumptions = forecast_llm.invoke(
             f"""预测公司 Bear、Base、Bull 三种估值情景。
+所有情景假设均为未来一年的预测。
 营收增长率和预期净利率必须使用小数形式，例如 0.1 表示 10%。
 只预测 revenue_growth、expected_net_margin 和 target_pe，不要计算目标价格。
 target_pe 需参考当前 PE、历史 PE 区间、行业 PE、公司增长、ROE、ROIC、毛利率趋势和行业周期。
@@ -119,7 +119,7 @@ target_pe 需参考当前 PE、历史 PE 区间、行业 PE、公司增长、ROE
             f"{bull.upside_downside:.1%}。"
         )
         return ValuationAnalysis(
-            forecast_horizon=assumptions.forecast_horizon,
+            forecast_horizon="1 year",
             bear=bear,
             base=base,
             bull=bull,
