@@ -77,7 +77,10 @@ def _require_valuation_inputs(
 def create_valuation_analysis_tool(llm):
     """创建简单情景估值工具。"""
 
-    forecast_llm = llm.with_structured_output(_ValuationAssumptions)
+    forecast_llm = llm.with_structured_output(
+        _ValuationAssumptions,
+        method="function_calling",
+    )
 
     @tool
     def analyze_valuation(

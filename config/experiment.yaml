@@ -1,0 +1,24 @@
+model: factor_mlp
+models:
+  factor_mlp: config/factor_mlp.yaml
+  stock_lstm: config/stock_lstm.yaml
+  lstm_factors: config/lstm_factor.yaml
+  industry_aware: config/industry_aware_lstm.yaml
+output_dir: experiments
+training:
+  device: cpu
+  random_seed: 42
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.01
+  huber_delta: 1.0
+  patience: 5
+  min_delta: 0.0
+  gradient_clip_norm: null
+  max_train_batches: null
+  metrics:
+    min_group_size: 3
+    top_k: 3
+smoke:
+  epochs: 2
+  max_train_batches: 2

@@ -10,7 +10,10 @@ def create_initialize_context_node(
 ) -> Callable[[CompanyResearchState], dict[str, AnalysisContext]]:
     """创建初始化分析上下文节点。"""
 
-    structured_llm = llm.with_structured_output(AnalysisContext)
+    structured_llm = llm.with_structured_output(
+        AnalysisContext,
+        method="function_calling",
+    )
 
     def initialize_context(
         state: CompanyResearchState,

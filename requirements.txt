@@ -1,0 +1,12 @@
+langchain-core
+langchain-openai
+langgraph
+pandas
+pydantic
+akshare
+python-dotenv
+baostock
+pyarrow
+torch
+PyYAML
+matplotlib

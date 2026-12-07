@@ -11,7 +11,10 @@ def create_generate_investment_recommendation_node(
 ) -> Callable[[CompanyResearchState], dict]:
     """创建投资建议生成节点。"""
 
-    structured_llm = llm.with_structured_output(InvestmentRecommendation)
+    structured_llm = llm.with_structured_output(
+        InvestmentRecommendation,
+        method="function_calling",
+    )
 
     def generate_investment_recommendation(
         state: CompanyResearchState,

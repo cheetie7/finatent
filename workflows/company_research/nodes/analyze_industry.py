@@ -10,7 +10,10 @@ def create_analyze_industry_node(
 ) -> Callable[[CompanyResearchState], dict]:
     """创建行业分析节点。"""
 
-    structured_llm = llm.with_structured_output(IndustryAnalysis)
+    structured_llm = llm.with_structured_output(
+        IndustryAnalysis,
+        method="function_calling",
+    )
 
     def analyze_industry(
         state: CompanyResearchState,

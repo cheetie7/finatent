@@ -1,0 +1,10 @@
+data_config: config/screening.yaml
+baseline_config: config/factor_mlp.yaml
+model:
+  input_size: 8
+  hidden_size: 64
+  window_length: 60
+  market_dim: 3
+  market_hidden_dim: 8
+  head_hidden_dim: 32
+  dropout: 0.2

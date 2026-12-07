@@ -1,145 +1,80 @@
-import os
-from datetime import date, timedelta
-
+import akshare as ak
 import pandas as pd
-import tushare as ts
 from langchain_core.tools import tool
 
 from schemas.research import IndustryData
 from tools.financials import get_company_financials
-
-
-def _normalize_ticker(ticker: str) -> str:
-    ticker = ticker.upper()
-    if "." in ticker:
-        return ticker
-    if ticker.startswith("6"):
-        return f"{ticker}.SH"
-    if ticker.startswith(("4", "8", "9")):
-        return f"{ticker}.BJ"
-    return f"{ticker}.SZ"
-
-
-def _get_pro_client():
-    token = os.getenv("TUSHARE_TOKEN")
-    return ts.pro_api(token) if token else ts.pro_api()
-
-
-def _classification(pro, index_code: str) -> pd.DataFrame:
-    return pro.index_classify(
-        index_code=index_code,
-        src="SW2021",
-    )
-
-
-def _industry_from_stock(pro, ts_code: str) -> pd.Series:
-    member = pro.index_member_all(ts_code=ts_code, is_new="Y").iloc[0]
-    if pd.notna(member["l2_code"]):
-        level_two = _classification(pro, member["l2_code"])
-        if not level_two.empty and str(level_two.iloc[0]["is_pub"]) == "1":
-            return level_two.iloc[0]
-    return _classification(pro, member["l1_code"]).iloc[0]
-
-
-def _industry_from_name(pro, industry_name: str) -> pd.Series:
-    level_two = pro.index_classify(level="L2", src="SW2021")
-    matches = level_two[level_two["industry_name"] == industry_name]
-    if not matches.empty and str(matches.iloc[0]["is_pub"]) == "1":
-        return matches.iloc[0]
-
-    level_one = pro.index_classify(level="L1", src="SW2021")
-    if not matches.empty:
-        parent_code = matches.iloc[0]["parent_code"]
-        return level_one[level_one["industry_code"] == parent_code].iloc[0]
-    return level_one[level_one["industry_name"] == industry_name].iloc[0]
-
-
-def _resolve_industry(
-    pro,
-    company_name: str,
-    ticker: str,
-    industry_name: str,
-) -> pd.Series:
-    if ticker or company_name:
-        stock = (
-            pro.stock_basic(
-                ts_code=_normalize_ticker(ticker),
-                fields="ts_code",
-            )
-            if ticker
-            else pro.stock_basic(name=company_name, fields="ts_code")
-        ).iloc[0]
-        return _industry_from_stock(pro, stock["ts_code"])
-    return _industry_from_name(pro, industry_name)
-
-
-def _get_constituents(pro, industry: pd.Series) -> list[str]:
-    level_field = "l2_code" if industry["level"] == "L2" else "l1_code"
-    members = pro.index_member_all(
-        **{level_field: industry["index_code"], "is_new": "Y"}
-    )
-    return sorted(members["ts_code"].dropna().unique().tolist())
+from tools.stock_lookup import normalize_ticker, plain_ticker, resolve_ticker
 
 
 def _optional_float(value) -> float | None:
     return None if pd.isna(value) else float(value)
 
 
+def _constituents(
+    industry_code: str,
+) -> tuple[list[str], dict[str, float]]:
+    members = ak.index_component_sw(symbol=plain_ticker(industry_code))
+    members["ticker"] = members["证券代码"].map(
+        lambda code: normalize_ticker(str(code).zfill(6))
+    )
+    constituents = sorted(members["ticker"].unique().tolist())
+    weights = dict(
+        members.dropna(subset=["最新权重"])[["ticker", "最新权重"]].values
+    )
+    return constituents, weights
+
+
+def _resolve_industry(
+    company_name: str,
+    ticker: str,
+    industry_name: str,
+) -> tuple[pd.Series, list[str], dict[str, float], str]:
+    levels = [
+        (ak.sw_index_second_info(), "L2"),
+        (ak.sw_index_first_info(), "L1"),
+    ]
+
+    if industry_name:
+        for industries, level in levels:
+            matches = industries[industries["行业名称"] == industry_name]
+            if not matches.empty:
+                industry = matches.iloc[0]
+                constituents, weights = _constituents(industry["行业代码"])
+                return industry, constituents, weights, level
+
+    ts_code = resolve_ticker(company_name, ticker)
+    for industries, level in levels:
+        for _, industry in industries.iterrows():
+            constituents, weights = _constituents(industry["行业代码"])
+            if ts_code in constituents:
+                return industry, constituents, weights, level
+
+    raise ValueError(f"未找到 {ts_code} 对应的申万行业")
+
+
 def _period_return(history: pd.DataFrame, offset: pd.DateOffset) -> float | None:
     latest = history.iloc[-1]
-    previous = history[history["trade_date"] <= latest["trade_date"] - offset]
-    if previous.empty or previous.iloc[-1]["close"] == 0:
+    previous = history[history["日期"] <= latest["日期"] - offset]
+    if previous.empty or previous.iloc[-1]["收盘"] == 0:
         return None
-    return float((latest["close"] / previous.iloc[-1]["close"] - 1) * 100)
+    return float((latest["收盘"] / previous.iloc[-1]["收盘"] - 1) * 100)
 
 
-def _market_data(pro, industry_code: str):
-    start_date = (date.today() - timedelta(days=400)).strftime("%Y%m%d")
-    history = pro.sw_daily(
-        ts_code=industry_code,
-        start_date=start_date,
-        fields="ts_code,trade_date,close,pe,pb,total_mv",
-    ).sort_values("trade_date")
-    if history.empty:
-        return {
-            "trade_date": None,
-            "total_market_cap": None,
-            "pe": None,
-            "pb": None,
-            "return_1m": None,
-            "return_3m": None,
-            "return_1y": None,
-        }
-    history["trade_date"] = pd.to_datetime(history["trade_date"])
-    latest = history.iloc[-1]
+def _market_data(industry: pd.Series) -> dict[str, float | None]:
+    history = ak.index_hist_sw(
+        symbol=plain_ticker(industry["行业代码"]),
+        period="day",
+    ).sort_values("日期")
+    history["日期"] = pd.to_datetime(history["日期"])
+
     return {
-        "trade_date": latest["trade_date"].strftime("%Y%m%d"),
-        "total_market_cap": (
-            None
-            if pd.isna(latest["total_mv"])
-            else float(latest["total_mv"]) * 10_000
-        ),
-        "pe": _optional_float(latest["pe"]),
-        "pb": _optional_float(latest["pb"]),
+        "pe": _optional_float(industry["TTM(滚动)市盈率"]),
+        "pb": _optional_float(industry["市净率"]),
         "return_1m": _period_return(history, pd.DateOffset(months=1)),
         "return_3m": _period_return(history, pd.DateOffset(months=3)),
         "return_1y": _period_return(history, pd.DateOffset(years=1)),
     }
-
-
-def _market_cap_weights(
-    pro,
-    constituents: list[str],
-    trade_date: str | None,
-) -> dict[str, float]:
-    if trade_date is None:
-        return {}
-    daily = pro.daily_basic(
-        trade_date=trade_date,
-        fields="ts_code,total_mv",
-    )
-    daily = daily[daily["ts_code"].isin(constituents)].dropna(subset=["total_mv"])
-    return dict(zip(daily["ts_code"], daily["total_mv"] * 10_000))
 
 
 def _growth(current: float | None, previous: float | None) -> float | None:
@@ -179,13 +114,7 @@ def _aggregate_financials(
         previous = financials.annual[1] if len(financials.annual) > 1 else None
         weight = weights.get(ticker)
         metrics["revenue_growth"].append(
-            (
-                _growth(
-                    latest.revenue,
-                    previous.revenue if previous else None,
-                ),
-                weight,
-            )
+            (_growth(latest.revenue, previous.revenue if previous else None), weight)
         )
         metrics["net_income_growth"].append(
             (
@@ -209,21 +138,21 @@ def get_industry_data(
 ) -> IndustryData:
     """查询申万行业信息、行情、估值和聚合财务指标。"""
 
-    pro = _get_pro_client()
-    industry = _resolve_industry(pro, company_name, ticker, industry_name)
-    constituents = _get_constituents(pro, industry)
-    market = _market_data(pro, industry["index_code"])
-    weights = _market_cap_weights(pro, constituents, market["trade_date"])
+    industry, constituents, weights, level = _resolve_industry(
+        company_name,
+        ticker,
+        industry_name,
+    )
+    market = _market_data(industry)
     financials = _aggregate_financials(constituents, weights)
-    total_market_cap = market["total_market_cap"] or sum(weights.values()) or None
 
     return IndustryData(
-        industry_name=industry["industry_name"],
-        industry_code=industry["index_code"],
-        industry_level=industry["level"],
+        industry_name=industry["行业名称"],
+        industry_code=industry["行业代码"],
+        industry_level=level,
         constituent_count=len(constituents),
         constituents=constituents,
-        total_market_cap=total_market_cap,
+        total_market_cap=None,
         pe=market["pe"],
         pb=market["pb"],
         return_1m=market["return_1m"],

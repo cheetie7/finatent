@@ -1,0 +1,14 @@
+data_config: config/screening.yaml
+model:
+  factor_dim: 20
+  market_dim: 3
+  factor_hidden_dims: [64, 32]
+  market_hidden_dim: 8
+  head_hidden_dim: 32
+  dropout: 0.2
+smoke:
+  random_seed: 42
+  steps: 3
+  learning_rate: 0.001
+  weight_decay: 0.01
+  huber_delta: 1.0

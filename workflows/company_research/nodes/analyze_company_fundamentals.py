@@ -10,7 +10,10 @@ def create_analyze_company_fundamentals_node(
 ) -> Callable[[CompanyResearchState], dict]:
     """创建公司基本面分析节点。"""
 
-    structured_llm = llm.with_structured_output(CompanyFundamentalAnalysis)
+    structured_llm = llm.with_structured_output(
+        CompanyFundamentalAnalysis,
+        method="function_calling",
+    )
 
     def analyze_company_fundamentals(
         state: CompanyResearchState,

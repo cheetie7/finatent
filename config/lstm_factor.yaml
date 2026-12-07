@@ -1,0 +1,13 @@
+data_config: config/screening.yaml
+baseline_config: config/factor_mlp.yaml
+stock_lstm_config: config/stock_lstm.yaml
+model:
+  input_size: 8
+  hidden_size: 64
+  window_length: 60
+  factor_dim: 20
+  factor_hidden_dims: [64, 32]
+  market_dim: 3
+  market_hidden_dim: 8
+  head_hidden_dims: [64, 32]
+  dropout: 0.2
