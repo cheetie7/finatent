@@ -147,7 +147,7 @@ models/commodity/          Return regressors and final exposure rankers
 tests/                     Synthetic and real-artifact regression tests
 docs/                      Research navigation, compact results and references
 workflows/company_research/ Company agent orchestration
-tools/, schemas/, harness/ Agent tools, types and runtime helpers
+tools/, schemas/          Agent tools and structured output types
 experiments/               Local generated artifacts (ignored)
 ```
 

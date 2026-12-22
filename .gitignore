@@ -74,3 +74,8 @@ token.json
 # Historical local progress monitors (no imported runtime dependency).
 data/commodity/fundamental_v2/watch.py
 data/commodity/fundamental_v2/other/watch.py
+
+# Historical report-only generators (local evidence retained).
+data/commodity/fundamental_v2/report.py
+data/commodity/fundamental_v2/other/report.py
+data/commodity/fundamental_v2/pit/report.py

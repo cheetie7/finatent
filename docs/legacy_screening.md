@@ -46,7 +46,7 @@ python main.py 600519.SH
 | `scripts/` | 四模型顺序训练脚本 |
 | `tests/` | 数据、特征、模型及训练框架回归测试 |
 
-`agents/`、`harness/`、`workflows/industry_selection/` 等目录中部分文件仍为预留骨架。
+早期未实现的预留目录已从版本控制中移除。
 
 ## 历史数据与试点范围
 
