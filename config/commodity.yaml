@@ -1,0 +1,33 @@
+start: '2020-01-01'
+end: '2025-12-31'
+fetch_start: '2019-12-01'
+data_dir: data/commodity
+trading_calendar_path: data/normalized/pilot_2019_2025/trading_calendar.parquet
+stage2_splits:
+  train: ['2020-01-01', '2023-12-31']
+  validation: ['2024-01-01', '2024-12-31']
+  test: ['2025-01-01', '2025-12-31']
+stock_pool_mode: resource_producers
+sw_events_url: https://www.swsresearch.com/swindex/pdf/SwClass2021/StockClassifyUse_stock.xls
+sw_codes_url: https://www.swsresearch.com/swindex/pdf/SwClass2021/SwClassCode_2021.xls
+bse_code_mapping_url: https://www.bse.cn/service/code_mapping.html
+bse_code_switch_date: '2025-10-09'
+verified_business:
+  920634.BJ: {commodities: [zinc], position: processing, relation_type: product, evidence: 'https://www.bse.cn/issue_report_meeting/200013965.html', valid_from: '2022-11-24'}
+commodities:
+  gold: {code: AU0, source: akshare_futures_main_sina, currency: CNY, unit: gram, roll: main_continuous}
+  copper: {code: CU0, source: akshare_futures_main_sina, currency: CNY, unit: tonne, roll: main_continuous}
+  crude_sc: {code: SC0, source: akshare_futures_main_sina, currency: CNY, unit: barrel, roll: main_continuous}
+  lead: {code: PB0, source: akshare_futures_main_sina, currency: CNY, unit: tonne, roll: main_continuous}
+  zinc: {code: ZN0, source: akshare_futures_main_sina, currency: CNY, unit: tonne, roll: main_continuous}
+  aluminum: {code: AL0, source: akshare_futures_main_sina, currency: CNY, unit: tonne, roll: main_continuous}
+  coking_coal: {code: JM0, source: akshare_futures_main_sina, currency: CNY, unit: tonne, roll: main_continuous}
+  brent: {code: RBRTE, source: eia_brent_csv, currency: USD, unit: barrel, roll: spot}
+  natural_gas: {code: RNGWHHD, source: eia_henry_hub_xls, currency: USD, unit: million_btu, roll: spot, market: US_Henry_Hub}
+industries:
+  黄金开采: {commodities: [gold], position: unverified, sw_2014: [240401], sw_2021: [240401]}
+  铜矿开采: {commodities: [copper], position: unverified, sw_2014: [240302], sw_2021: [240302]}
+  石油天然气开采: {commodities: [crude_sc, brent, natural_gas], position: unverified, sw_2014: [210101], sw_2021: [750101]}
+  铅锌开采: {commodities: [lead, zinc], position: unverified, sw_2014: [240303], sw_2021: [240303]}
+  铝产业: {commodities: [aluminum], position: unverified, sw_2014: [240301], sw_2021: [240301]}
+  煤炭开采: {commodities: [], commodity_by_sw_code: {'740101': [], '740102': [coking_coal]}, position: unverified, sw_2014: [210201], sw_2021: [740101, 740102]}

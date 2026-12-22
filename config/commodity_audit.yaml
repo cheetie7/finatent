@@ -1,0 +1,13 @@
+commodity_config: config/commodity.yaml
+pilot_data_dir: data/normalized/pilot_2019_2025
+pilot_processed_dir: data/processed
+output_dir: data/commodity/audit_stage_1_5
+commodity_windows: [20, 60, 120, 240]
+stock_windows: [20, 60, 120]
+financial_quarters: [1, 2, 4, 8]
+max_price_staleness_calendar_days: 7
+label_horizon_sessions: 60
+splits:
+  train: ['2020-01-01', '2023-12-31']
+  validation: ['2024-01-01', '2024-12-31']
+  test: ['2025-01-01', '2025-12-31']

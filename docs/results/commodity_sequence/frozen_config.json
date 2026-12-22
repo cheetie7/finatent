@@ -1,0 +1,87 @@
+{
+  "epoch": 17,
+  "checkpoint": "experiments/commodity_v2/exposure_commodity_lstm_seed42/best_hierarchical_rankic.pt",
+  "checkpoint_sha256": "a2e19451b7086a853f25bfd8d4f16190ddab859e740a70f917ee62a7ef1cf966",
+  "secondary_models": {
+    "M1": 200,
+    "M8": 1,
+    "M9": 11
+  },
+  "individual_weight_hashes": {
+    "experiments/commodity_v2/exposure_lightgbm_rounds_seed42/M1_200.txt": "eba0228fd598aececbbe17ab3a63c0f6e1ddbd606817f9072c4b5491aa6a6eae",
+    "experiments/commodity_v2/exposure_neural_rank_seed42/M8/best_hierarchical_rankic.pt": "d425055ee579e4b37ebf5bd3b1830a11dfb0d334763bd25aac061099b066aa19",
+    "experiments/commodity_v2/exposure_neural_rank_seed42/M9/best_hierarchical_rankic.pt": "c8f61afee453cadfa8c93408f4b1d9ef35c3c31988c8bc5630b70beeca552701"
+  },
+  "configuration": {
+    "device": "auto",
+    "loss": "mse",
+    "optimizer": "adamw",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 128,
+    "dropout": 0.1,
+    "seed": 42,
+    "max_epochs": 100,
+    "gradient_clip_norm": 1.0,
+    "num_workers": 0
+  },
+  "preprocessing": {
+    "columns": [
+      "commodity_mom_5",
+      "commodity_mom_20",
+      "commodity_mom_60",
+      "commodity_vol_20",
+      "commodity_bias_20"
+    ],
+    "mean": [
+      0.004420413811433922,
+      0.015679500036783436,
+      0.04461568126528325,
+      0.02044359787198234,
+      0.004642687130924204
+    ],
+    "scale": [
+      0.09296421208223128,
+      0.13638520077498828,
+      0.19520685371783897,
+      0.026919736565394814,
+      0.07469920276729282
+    ],
+    "train_end": "2023-12-31"
+  },
+  "source_sha256": {
+    "data/commodity/exposure_factor_v1/commodity_native_states.parquet": "ecad4826290c2220aec2713351dca0e9f53e694a6cc2952dacc4a2537a4237b6",
+    "data/commodity/exposure_factor_v1/stock_factors.parquet": "5cb69dffc9210503226228ce7e14f0b7fe5426d5f507af60333bb248e2649767",
+    "data/commodity/exposure_factor_v1/stock_commodity_factors.parquet": "5deec3e3d102767f45f21f28621dde7187003433b939f5e369db356f4b8d822e",
+    "data/normalized/pilot_2019_2025/trading_calendar.parquet": "26572187223b5415f2d75f393567e7b2bc535bbb53d1dfe303c57faae65e5ec6",
+    "experiments/commodity_v2/exposure_commodity_only_ablation/experiment_config.json": "6768124de1e7a8ee850aefd538184120dd3249358f87fb9a9bd83110a2dc856e",
+    "experiments/commodity_v2/exposure_lightgbm_rounds_seed42/experiment_config.json": "4261a576f7c7f979e5caa560760468e85c2274a5cef8201225d4398ca1c0ef36",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/frozen_config.json": "6943abb05776565ac7b067bc2c6de912822bae580caa5eb88d5676cc958e13b8",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/sample_predictions.csv": "503db82b2538553d8b5ec283c68987e74748a3ee53cf30bac95c46520bd707f2",
+    "experiments/commodity_v2/exposure_neural_rank_seed42/M8/best_hierarchical_rankic_predictions.csv": "60f8b23900c4b8118156ee8f80d68886997f45a24d85bd9bbee1629e51c578fa",
+    "experiments/commodity_v2/exposure_neural_rank_seed42/M9/best_hierarchical_rankic_predictions.csv": "8de2dcb955d1ccc4b5396e1b28308d8a4163915c8c989bebdd13199fc694870f",
+    "experiments/commodity_v2/exposure_lightgbm_rounds_seed42/M1_200.txt": "eba0228fd598aececbbe17ab3a63c0f6e1ddbd606817f9072c4b5491aa6a6eae",
+    "experiments/commodity_v2/exposure_neural_rank_seed42/M8/best_hierarchical_rankic.pt": "d425055ee579e4b37ebf5bd3b1830a11dfb0d334763bd25aac061099b066aa19",
+    "experiments/commodity_v2/exposure_neural_rank_seed42/M9/best_hierarchical_rankic.pt": "c8f61afee453cadfa8c93408f4b1d9ef35c3c31988c8bc5630b70beeca552701",
+    "data/commodity/exposure_commodity_sequence_v1/group_index.parquet": "d4a456e46ebac12e16692fc3d952c28ee4a580370ba76f195246f63bfc5f700d",
+    "data/commodity/exposure_commodity_sequence_v1/stock_index.parquet": "ba25d31aa8aa252478d6f3fcd5bf8d83fa14c47799d0249b15d9d96ff60d81da",
+    "data/commodity/exposure_commodity_sequence_v1/aligned_market_snapshots.parquet": "9c75020c4f9e663c74abac6a333b9eaad37ac14019974ecd9a5eca786e6f0173",
+    "data/commodity/exposure_commodity_sequence_v1/group_snapshots.parquet": "4c21814e43b8c726d4783547f79e577924339c793fdc41b3d7cc37a6b5f790b0",
+    "data/commodity/exposure_commodity_sequence_v1/sequences.npz": "3fb7e1f10ad159b583c30b14473c55b5a70d66c05c8d78248b2e9a836ebbc54f",
+    "data/commodity/exposure_commodity_sequence_v1/manifest.json": "fc16881195892ee7c96a1263209c94619889a70c04fafa2f0c96ab0c0ed7dc7d",
+    "experiments/commodity_v2/exposure_commodity_lstm_seed42/best_hierarchical_rankic.pt": "a2e19451b7086a853f25bfd8d4f16190ddab859e740a70f917ee62a7ef1cf966",
+    "experiments/commodity_v2/exposure_commodity_lstm_seed42/experiment_config.json": "f8f7c90c860dce68233bf3e00bb69d521ac7b3cf2420192594cb7952df8c8131",
+    "experiments/commodity_v2/exposure_commodity_lstm_seed42/selected_checkpoints.csv": "d352beac2a7c24503f57485ecef7c230598b699119846a314e7caf24e624a37f",
+    "experiments/commodity_v2/exposure_commodity_lstm_seed42/validation_predictions.csv": "77130b85d9a161f9370dfaa61f95c12e59878dab682ac115557fd1ee25c364b4",
+    "experiments/commodity_v2/exposure_commodity_lstm_seed42/validation_metrics.csv": "3c637cce37bf83ec0aa9936cad049c9a8d1c94b9e217ac72c7d5682655a9aaeb",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/hierarchical_comparison.csv": "7636fb89f6d480f3db64a78526532cadd3b7880ef29bf4ad39c4db97248a97df",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/offset_dates.csv": "1b8bcb4a0b3f1cd4c1e519690513ba7609c8e1fef783c0b05f6cb4f2f3996083",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/offset_metrics.csv": "f0109eb94f550527d1d36f9e9840a39e0b12a5668ddb70f213b91aaba7b5afde",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/removal_annual.csv": "64a5d1eeb68e5a4af3ca5e12bf47ad7bfdc6028fb82b9bc51ec6da60d6c552ed",
+    "experiments/commodity_v2/exposure_neural_frozen_2025/positive_concentration.csv": "d0922a55d0e8abc7c70a1e0080af5d04333f6cc83bc4a3636d8db43c542ac105"
+  },
+  "selection": "2024 mean hierarchical RankIC",
+  "training_allowed": false,
+  "refit_allowed": false,
+  "exploratory": true
+}

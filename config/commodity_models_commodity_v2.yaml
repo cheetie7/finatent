@@ -1,0 +1,83 @@
+# Commodity V2 (rollover-fixed), same model architecture and hyperparameters.
+dataset_root: data/commodity/commodity_v2/dataset
+multi_horizon_root: data/commodity/commodity_v2/dataset_multi_horizon
+output_dir: experiments/commodity_clean_v2/round1
+commodities: &id001
+- brent
+- coking_coal
+- copper
+- crude_sc
+- gold
+- lead
+- natural_gas
+- zinc
+experiment:
+  commodities: *id001
+  models:
+  - factor_mlp
+  - stock_lstm
+  - stock_factor
+  - stock_factor_commodity
+  - stock_factor_fundamental
+  - full_model
+models:
+  factor_mlp:
+  - factor
+  stock_lstm:
+  - stock
+  stock_factor:
+  - stock
+  - factor
+  stock_factor_commodity:
+  - stock
+  - factor
+  - commodity
+  stock_factor_fundamental:
+  - stock
+  - factor
+  - fundamental
+  full_model:
+  - stock
+  - factor
+  - commodity
+  - fundamental
+encoders:
+  commodity:
+    input_size: 4
+    sequence_length: 60
+    hidden_size: 32
+    num_layers: 1
+  stock:
+    input_size: 6
+    sequence_length: 60
+    hidden_size: 64
+    num_layers: 1
+  factor:
+    input_size: 12
+    hidden_sizes:
+    - 64
+    output_size: 32
+  fundamental:
+    input_size: 6
+    quarters: 4
+    hidden_sizes:
+    - 64
+    output_size: 32
+head_hidden_sizes:
+- 128
+- 64
+training:
+  device: mps
+  seed: 42
+  batch_size: 128
+  num_workers: 0
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 10
+  min_delta: 0.0
+  gradient_clip_norm: null
+  scheduler:
+    type: none
+metrics:
+  min_group_size: 2

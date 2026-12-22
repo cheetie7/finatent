@@ -7,6 +7,16 @@ akshare
 python-dotenv
 baostock
 pyarrow
+xlrd
+lxml
+beautifulsoup4
+pypdf
 torch
 PyYAML
 matplotlib
+lightgbm==4.7.0
+numpy
+scipy
+requests
+urllib3
+openpyxl

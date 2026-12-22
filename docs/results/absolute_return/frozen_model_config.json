@@ -1,0 +1,1841 @@
+{
+  "frozen_at": "2026-12-20T20:01:57.590525+08:00",
+  "prediction_horizon": 60,
+  "sample_mode": "common",
+  "seed": 42,
+  "fusion_dropout": 0.1,
+  "commodity_hidden_size": 8,
+  "stock_hidden_size": 64,
+  "specified_lookbacks": {
+    "brent": 60,
+    "coking_coal": 30,
+    "copper": 0,
+    "crude_sc": 10,
+    "gold": 10,
+    "lead": 0,
+    "natural_gas": 0,
+    "zinc": 60
+  },
+  "selection_source": "experiments/commodity_v2/commodity_lookback_three_horizons_seed42/candidate_best_by_commodity.csv",
+  "selection_source_sha256": "13e2e723846fc6951370d2c864789c453135028bd09301afd00867f42c6ad3a9",
+  "data_version": "fundamental_v2",
+  "multi_horizon_version": "fundamental_v2_multi_horizon",
+  "dataset_root": "data/commodity/fundamental_v2/dataset",
+  "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+  "split_bounds": {
+    "train": [
+      "2021-01-01",
+      "2023-12-31"
+    ],
+    "validation": [
+      "2024-01-01",
+      "2024-12-31"
+    ],
+    "test": [
+      "2025-01-01",
+      "2025-12-31"
+    ]
+  },
+  "expected_dataset_sha256": {
+    "data/commodity/fundamental_v2/dataset/manifest.json": "0c155aa6c0534ba1e1839d80023e6cee33b44e10645f55b6dd2c12f437429296",
+    "data/commodity/fundamental_v2/dataset/features.parquet": "be40ee2e54d19e23049f122511c3dd0a3db4232907a1e977e04d9f91800b106a",
+    "data/commodity/fundamental_v2/dataset/labels.parquet": "014b1fa25762bed2cb724da7f70e9f48db8920dc5f52b5437986e8dd63f9153f",
+    "data/commodity/fundamental_v2/dataset/fundamental_windows.npz": "dd7272f77c3431226ab68f4b0f15d3153fa54a4c95ace10c18c40526d3b43741",
+    "data/commodity/fundamental_v2/dataset/fundamental_anchors.parquet": "de96ccdbab462c696953aa75757d2abc77d1e3dfc298dc900793b18467f945e9",
+    "data/commodity/fundamental_v2/dataset/fundamental_events.parquet": "a6de6bdd9ec8246793da0eeef0ebdfaff5c81adc315610e5be26b9edf394cd93",
+    "data/commodity/fundamental_v2/dataset/preprocessing/brent_scaler.json": "a6661944f471f5e69a98034546aed2a8702174ccb1452f0f4e90319a63e9569e",
+    "data/commodity/fundamental_v2/dataset/preprocessing/coking_coal_scaler.json": "e06c0658aaee1d02a1cebe7e8c889989a6df1a4e0b2c08e9f7da9aba0ba7ad07",
+    "data/commodity/fundamental_v2/dataset/preprocessing/copper_scaler.json": "cdff5a29780a44fb63892bfa9272cb0ca6bae03093d6f99351588cd928e78155",
+    "data/commodity/fundamental_v2/dataset/preprocessing/crude_sc_scaler.json": "8514018d8e782882cb33efd990ee85bf1fcf1b62301170ee292ac7593a909afe",
+    "data/commodity/fundamental_v2/dataset/preprocessing/factor_scaler.json": "ee5b51bbf18d87dbff7460fffe7759ab4a5e9f2edfbd925083a1e3479578ac93",
+    "data/commodity/fundamental_v2/dataset/preprocessing/fundamental_scaler.json": "7d5f5e18b11a79b68fb5fb11bd8fcd9c9344af752999122b3a39545f2beae353",
+    "data/commodity/fundamental_v2/dataset/preprocessing/gold_scaler.json": "3fa9c166f2809454716aa9cf0396a0044d0a344716e9bea44462680b9b88b139",
+    "data/commodity/fundamental_v2/dataset/preprocessing/lead_scaler.json": "41f70339ae067150f9b2f67ee2a07e96539921933366ffba237e7cc70cc1ccee",
+    "data/commodity/fundamental_v2/dataset/preprocessing/natural_gas_scaler.json": "73cb965060cc72aec9e4cbf35b5f043b1d7b04d5f68e9e7602a6fcb6f8ccafb6",
+    "data/commodity/fundamental_v2/dataset/preprocessing/zinc_scaler.json": "94669c6dda21f0a06530cf2a7c882de05c3f3035f78e4e847e810eeccda1b436",
+    "data/commodity/fundamental_v2/dataset_multi_horizon/manifest.json": "1f6835383cfd4324f1be6eb5586debf4980734b24f57033d19888e999d8c9f9d",
+    "data/commodity/fundamental_v2/dataset_multi_horizon/labels.parquet": "7517543388ea5853f81303c27820babc0565b5000bcaa98b06932a7bd6a3ac6f",
+    "data/commodity/fundamental_v2/dataset_multi_horizon/fundamental_windows.npz": "09be10d7d4025dd4820d02525a7d35e519bf7cfb5d4f68f162ee7f52e781dd30"
+  },
+  "model_source_sha256": {
+    "models/commodity/model.py": "32d7b47dc0c0b1b5b6a12c881b4442c91bd561d19e0375a1eed83e9f2478c6ba",
+    "models/commodity/metrics.py": "cfe809b31a8d3288b19dd1eb5ad5424d072606e72ed2e5e7109e8fd6008da91c",
+    "data/commodity/fundamental_v2_dataset.py": "87088f9c0cbece931b35f89f1dd7aa12d96d8796ddfecad15f5836d7d8659b6a",
+    "models/commodity/final_frozen_test.py": "22e23d51bc80cd29edc1acc7150a5b43393eed2edd0fd6a007b048dce0e81c0a"
+  },
+  "selection_rule": "Fixed user-specified validation-selected configurations; no test-dependent adaptation.",
+  "models": [
+    {
+      "commodity": "brent",
+      "final": {
+        "commodity": "brent",
+        "model": "M6",
+        "model_name": "full_model",
+        "commodity_lookback": 60,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fusion_dropout_common_seed42/dropout_0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 8,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fusion_dropout_common_seed42/dropout_0.1/brent/best_checkpoint.pt",
+        "checkpoint_sha256": "7ab36ad54a21c0bf02251bccd59b7a599ece958dbfc394927f3464eff06e2c25",
+        "best_epoch": 7,
+        "parameters": 53633,
+        "train_label_mean": 0.06417220885275346,
+        "train_samples": 1923,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_60/brent/train_best_predictions.parquet",
+        "train_predictions_sha256": "882b2e6d3bf27167172e02e9e3a1afa31ce3c9f971255cb6f76931e58192998b",
+        "validation_metrics": {
+          "MAE": 0.1539208467881488,
+          "MSE": 0.0358324137883833,
+          "RMSE": 0.1892945160018729,
+          "Mean RankIC": 0.4563492063492063,
+          "RankICIR": 0.5207080007619298,
+          "Industry Pearson": 0.4499356344321151,
+          "OOS R2": 0.3180527308961631
+        },
+        "validation_samples": 321,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_60/brent"
+      },
+      "baseline": {
+        "commodity": "brent",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/brent/best_checkpoint.pt",
+        "checkpoint_sha256": "96e408c8c3943df37e2cd17fa5bf880976182404cb19422d3130deb27dfeeb5f",
+        "best_epoch": 8,
+        "parameters": 52161,
+        "train_label_mean": 0.06417220885275346,
+        "train_samples": 1923,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/brent/train_best_predictions.parquet",
+        "train_predictions_sha256": "316e4d6d1dc1dffa72637a5836c55abb354ec99b8610dd0ea2d90f5fa1898e6d",
+        "validation_metrics": {
+          "MAE": 0.1651364891134156,
+          "MSE": 0.044409062897574,
+          "RMSE": 0.2107345792639975,
+          "Mean RankIC": -0.1428571428571428,
+          "RankICIR": -0.1455432937800468,
+          "Industry Pearson": 0.5379773744453747,
+          "OOS R2": 0.1548255904468473
+        },
+        "validation_samples": 321,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/brent"
+      }
+    },
+    {
+      "commodity": "coking_coal",
+      "final": {
+        "commodity": "coking_coal",
+        "model": "M6",
+        "model_name": "full_model",
+        "commodity_lookback": 30,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_30",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 8,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1,
+          "commodity_lookback": 30
+        },
+        "checkpoint": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_30/coking_coal/best_checkpoint.pt",
+        "checkpoint_sha256": "d6deb58afb67ef509d79159e5da86771990e17f48357b83032f41fc0639b33fb",
+        "best_epoch": 1,
+        "parameters": 53633,
+        "train_label_mean": 0.07229336438073371,
+        "train_samples": 9334,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_30/coking_coal/train_best_predictions.parquet",
+        "train_predictions_sha256": "2717804b07bba01e64d9268fc2305857295a7b87b34b16d0fb0ea080de8c0aee",
+        "validation_metrics": {
+          "MAE": 0.1685332599302877,
+          "MSE": 0.0482812990710323,
+          "RMSE": 0.2197300595526982,
+          "Mean RankIC": -0.0617422412752083,
+          "RankICIR": -0.1961804023334999,
+          "Industry Pearson": 0.1020767226582657,
+          "OOS R2": -0.2628530028407549
+        },
+        "validation_samples": 2633,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_30/coking_coal"
+      },
+      "baseline": {
+        "commodity": "coking_coal",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/coking_coal/best_checkpoint.pt",
+        "checkpoint_sha256": "8def24df74a7fb68ae1260eb966248549aee9470ae11acc60424b6ea5e3db9df",
+        "best_epoch": 1,
+        "parameters": 52161,
+        "train_label_mean": 0.07229336438073371,
+        "train_samples": 9334,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/coking_coal/train_best_predictions.parquet",
+        "train_predictions_sha256": "d42030d8dfed9d6f71dc044239c0683e0378e7eb6e63ef39da79a118338db18a",
+        "validation_metrics": {
+          "MAE": 0.1833071234940687,
+          "MSE": 0.0589141504867671,
+          "RMSE": 0.2427223732719486,
+          "Mean RankIC": -0.0593104697500301,
+          "RankICIR": -0.2230604160484741,
+          "Industry Pearson": 0.1952222576108739,
+          "OOS R2": -0.5409674818933012
+        },
+        "validation_samples": 2633,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/coking_coal"
+      }
+    },
+    {
+      "commodity": "copper",
+      "final": {
+        "commodity": "copper",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/copper/best_checkpoint.pt",
+        "checkpoint_sha256": "8ccb3935e91c269874282194361ea221e05e7b29fb2c9470bbd8296a5736894e",
+        "best_epoch": 1,
+        "parameters": 52161,
+        "train_label_mean": 0.018325551213048612,
+        "train_samples": 8236,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/copper/train_best_predictions.parquet",
+        "train_predictions_sha256": "60efb12fc1e9edc17c65e092e000c565f24d75aa5cb47642f92c8a3ceb5f2ae9",
+        "validation_metrics": {
+          "MAE": 0.1945245094543314,
+          "MSE": 0.0694118600922475,
+          "RMSE": 0.2634613066320129,
+          "Mean RankIC": -0.1173771283661393,
+          "RankICIR": -0.2831156143935622,
+          "Industry Pearson": 0.6632707632923317,
+          "OOS R2": 0.1057090627572758
+        },
+        "validation_samples": 2366,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/copper"
+      },
+      "baseline": null
+    },
+    {
+      "commodity": "crude_sc",
+      "final": {
+        "commodity": "crude_sc",
+        "model": "M6",
+        "model_name": "full_model",
+        "commodity_lookback": 10,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 8,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1,
+          "commodity_lookback": 10
+        },
+        "checkpoint": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10/crude_sc/best_checkpoint.pt",
+        "checkpoint_sha256": "34a67e9591d63b4160bfcb461aadc7f774a3d3cd0186a82f75b349ef5e3abaca",
+        "best_epoch": 3,
+        "parameters": 53633,
+        "train_label_mean": 0.06417220885275346,
+        "train_samples": 1923,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10/crude_sc/train_best_predictions.parquet",
+        "train_predictions_sha256": "1f6307670d250085b3ffb43e51e7fc206b87f215df07cabb1f139966a2d9d1f4",
+        "validation_metrics": {
+          "MAE": 0.1557752624766268,
+          "MSE": 0.0346271799748039,
+          "RMSE": 0.1860837982598268,
+          "Mean RankIC": 0.4484126984126984,
+          "RankICIR": 0.5015546403081742,
+          "Industry Pearson": 0.7298205267538798,
+          "OOS R2": 0.340990228566737
+        },
+        "validation_samples": 321,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10/crude_sc"
+      },
+      "baseline": {
+        "commodity": "crude_sc",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/crude_sc/best_checkpoint.pt",
+        "checkpoint_sha256": "7ffff701be45ca9c462a70a5f5bc3350dc2d49294b669d8a029b41c8ba5eced0",
+        "best_epoch": 8,
+        "parameters": 52161,
+        "train_label_mean": 0.06417220885275346,
+        "train_samples": 1923,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/crude_sc/train_best_predictions.parquet",
+        "train_predictions_sha256": "f27c8ecc1442bb555c4bb9b92f94dd654c994742bd010ed0d7cb025ef04351c1",
+        "validation_metrics": {
+          "MAE": 0.1651364891134156,
+          "MSE": 0.044409062897574,
+          "RMSE": 0.2107345792639975,
+          "Mean RankIC": -0.1428571428571428,
+          "RankICIR": -0.1455432937800468,
+          "Industry Pearson": 0.5379773744453747,
+          "OOS R2": 0.1548255904468473
+        },
+        "validation_samples": 321,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/crude_sc"
+      }
+    },
+    {
+      "commodity": "gold",
+      "final": {
+        "commodity": "gold",
+        "model": "M6",
+        "model_name": "full_model",
+        "commodity_lookback": 10,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 8,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1,
+          "commodity_lookback": 10
+        },
+        "checkpoint": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10/gold/best_checkpoint.pt",
+        "checkpoint_sha256": "8aa5f9f1e25fc3198080c690bf8356d59b46d6b5a4f253a47afed579f43762fd",
+        "best_epoch": 6,
+        "parameters": 53633,
+        "train_label_mean": 0.026963343293391288,
+        "train_samples": 7915,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10/gold/train_best_predictions.parquet",
+        "train_predictions_sha256": "2bd429e5698eaaa4f3cc48490830d57d2e2655c82cacf0542d29e5b82e0699b3",
+        "validation_metrics": {
+          "MAE": 0.2093124954281974,
+          "MSE": 0.081975198692301,
+          "RMSE": 0.2863131130289025,
+          "Mean RankIC": 0.1807763664906522,
+          "RankICIR": 0.5854661978362597,
+          "Industry Pearson": 0.770432384851674,
+          "OOS R2": 0.1324497491381981
+        },
+        "validation_samples": 2422,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_10/gold"
+      },
+      "baseline": {
+        "commodity": "gold",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/gold/best_checkpoint.pt",
+        "checkpoint_sha256": "ac84a58b900decb7a17e4ea16f166eb7c9cbf872b624cb42680e48166a34916c",
+        "best_epoch": 3,
+        "parameters": 52161,
+        "train_label_mean": 0.026963343293391288,
+        "train_samples": 7915,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/gold/train_best_predictions.parquet",
+        "train_predictions_sha256": "cfb8c5b85ccd6ac618bc54d1e472bdb2d3eacee3dec127d5b22d53422edacb9c",
+        "validation_metrics": {
+          "MAE": 0.214239440207265,
+          "MSE": 0.085703415846003,
+          "RMSE": 0.2927514574617914,
+          "Mean RankIC": 0.1857966209614561,
+          "RankICIR": 0.4562668641941148,
+          "Industry Pearson": 0.7968501608742649,
+          "OOS R2": 0.0929937212351491
+        },
+        "validation_samples": 2422,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/gold"
+      }
+    },
+    {
+      "commodity": "lead",
+      "final": {
+        "commodity": "lead",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/lead/best_checkpoint.pt",
+        "checkpoint_sha256": "5ad0c584985c6f13a1c15fe2fd3f4cc1dddff11f11ab72cadc27ded5c5be539a",
+        "best_epoch": 2,
+        "parameters": 52161,
+        "train_label_mean": 0.026757501209927533,
+        "train_samples": 8444,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/lead/train_best_predictions.parquet",
+        "train_predictions_sha256": "08157eeb618acb92e4560e70bd9e59d22c58a360dca182c91ec1d1da704059b1",
+        "validation_metrics": {
+          "MAE": 0.1659932589630826,
+          "MSE": 0.0499619659871697,
+          "RMSE": 0.2235217349323544,
+          "Mean RankIC": 0.2507909672744837,
+          "RankICIR": 0.9450292284368886,
+          "Industry Pearson": 0.6819591593169512,
+          "OOS R2": 0.0996684806695834
+        },
+        "validation_samples": 2514,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/lead"
+      },
+      "baseline": null
+    },
+    {
+      "commodity": "natural_gas",
+      "final": {
+        "commodity": "natural_gas",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/natural_gas/best_checkpoint.pt",
+        "checkpoint_sha256": "df47ff5a4c9ab0becc688070b33e65a5ef1a03fd190ac81c111175de48005b28",
+        "best_epoch": 2,
+        "parameters": 52161,
+        "train_label_mean": 0.060770869023637014,
+        "train_samples": 2001,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/natural_gas/train_best_predictions.parquet",
+        "train_predictions_sha256": "b8e6c9958b02cb5d8d43d59e6f1523e3b168c5b6dd1376af755eaa9128c5aa94",
+        "validation_metrics": {
+          "MAE": 0.1222233153297305,
+          "MSE": 0.0230438393843157,
+          "RMSE": 0.1518019742438014,
+          "Mean RankIC": 0.3159340659340659,
+          "RankICIR": 0.3705395302000999,
+          "Industry Pearson": 0.7125532318029667,
+          "OOS R2": 0.4208732585849448
+        },
+        "validation_samples": 447,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/natural_gas"
+      },
+      "baseline": null
+    },
+    {
+      "commodity": "zinc",
+      "final": {
+        "commodity": "zinc",
+        "model": "M6",
+        "model_name": "full_model",
+        "commodity_lookback": 60,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fusion_dropout_common_seed42/dropout_0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 8,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fusion_dropout_common_seed42/dropout_0.1/zinc/best_checkpoint.pt",
+        "checkpoint_sha256": "228e0f5270a62a5a7b490645a063fe9a329f4d0b2b33f1d7c4d8249e34be86ca",
+        "best_epoch": 16,
+        "parameters": 53633,
+        "train_label_mean": 0.026757501209927533,
+        "train_samples": 8444,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_60/zinc/train_best_predictions.parquet",
+        "train_predictions_sha256": "15dbc9141671c53b1e8738f96d9fdf25a7efb8e1a15871d9ea04f750d3f71de4",
+        "validation_metrics": {
+          "MAE": 0.160369229539622,
+          "MSE": 0.047812532276395,
+          "RMSE": 0.218660769861434,
+          "Mean RankIC": 0.0600953991063881,
+          "RankICIR": 0.2428621688144102,
+          "Industry Pearson": 0.7976418727620539,
+          "OOS R2": 0.1384020028656231
+        },
+        "validation_samples": 2514,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_60/zinc"
+      },
+      "baseline": {
+        "commodity": "zinc",
+        "model": "M5",
+        "model_name": "stock_factor_fundamental",
+        "commodity_lookback": null,
+        "config": {
+          "dataset_root": "data/commodity/fundamental_v2/dataset",
+          "output_dir": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1",
+          "commodities": [
+            "brent",
+            "coking_coal",
+            "copper",
+            "crude_sc",
+            "gold",
+            "lead",
+            "natural_gas",
+            "zinc"
+          ],
+          "experiment": {
+            "commodities": [
+              "brent",
+              "coking_coal",
+              "copper",
+              "crude_sc",
+              "gold",
+              "lead",
+              "natural_gas",
+              "zinc"
+            ],
+            "models": [
+              "stock_factor",
+              "stock_factor_commodity",
+              "stock_factor_fundamental",
+              "full_model"
+            ]
+          },
+          "models": {
+            "stock_factor": [
+              "stock",
+              "factor"
+            ],
+            "stock_factor_commodity": [
+              "stock",
+              "factor",
+              "commodity"
+            ],
+            "stock_factor_fundamental": [
+              "stock",
+              "factor",
+              "fundamental"
+            ],
+            "full_model": [
+              "stock",
+              "factor",
+              "commodity",
+              "fundamental"
+            ]
+          },
+          "encoders": {
+            "commodity": {
+              "input_size": 4,
+              "sequence_length": 60,
+              "hidden_size": 32,
+              "num_layers": 1
+            },
+            "stock": {
+              "input_size": 6,
+              "sequence_length": 60,
+              "hidden_size": 64,
+              "num_layers": 1
+            },
+            "factor": {
+              "input_size": 12,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            },
+            "fundamental": {
+              "input_size": 6,
+              "quarters": 4,
+              "hidden_sizes": [
+                64
+              ],
+              "output_size": 32
+            }
+          },
+          "head_hidden_sizes": [
+            128,
+            64
+          ],
+          "training": {
+            "device": "mps",
+            "seed": 42,
+            "batch_size": 128,
+            "num_workers": 0,
+            "epochs": 100,
+            "learning_rate": 0.001,
+            "weight_decay": 0.0001,
+            "patience": 10,
+            "min_delta": 0.0,
+            "gradient_clip_norm": null,
+            "scheduler": {
+              "type": "none"
+            }
+          },
+          "metrics": {
+            "min_group_size": 2
+          },
+          "prediction_horizon": 60,
+          "sample_mode": "common",
+          "multi_horizon_root": "data/commodity/fundamental_v2/dataset_multi_horizon",
+          "fusion_dropout": 0.1
+        },
+        "checkpoint": "experiments/commodity_v2/fair_dropout_common_seed42/M5_p0.1/zinc/best_checkpoint.pt",
+        "checkpoint_sha256": "53a76e522fb666587b1dbfd6ef5c0c2557b90d55a928bb32c0402a67e847d7ba",
+        "best_epoch": 2,
+        "parameters": 52161,
+        "train_label_mean": 0.026757501209927533,
+        "train_samples": 8444,
+        "train_predictions_path": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/zinc/train_best_predictions.parquet",
+        "train_predictions_sha256": "ee027002112cf938f0de5c55cf1207f041ceb59928edd65753904643abc92a32",
+        "validation_metrics": {
+          "MAE": 0.1659932589630826,
+          "MSE": 0.0499619659871697,
+          "RMSE": 0.2235217349323544,
+          "Mean RankIC": 0.2507909672744837,
+          "RankICIR": 0.9450292284368886,
+          "Industry Pearson": 0.6819591593169512,
+          "OOS R2": 0.0996684806695834
+        },
+        "validation_samples": 2514,
+        "validation_prediction_dir": "experiments/commodity_v2/commodity_lookback_common_seed42/horizon_60/lookback_0/zinc"
+      }
+    }
+  ]
+}
