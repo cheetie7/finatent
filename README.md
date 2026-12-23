@@ -1,93 +1,97 @@
-# Finatent — Commodity-aware A-share stock ranking
+# Finatent — 基于商品信息的 A 股股票排序研究
 
-## Project Overview
+## 项目概述
 
-Finatent combines an A-share company research agent with a reproducible research framework for commodity-aware stock prediction. The agent in `workflows/company_research/` produces structured company research reports. The quantitative research in `data/commodity/` and `models/commodity/` is the main focus of this repository release.
+Finatent 将 A 股公司研究 Agent 与可复现的商品关联股票预测研究框架相结合。`workflows/company_research/` 中的 Agent 用于生成结构化公司研究报告。本次仓库更新主要聚焦于 `data/commodity/` 和 `models/commodity/` 中的量化研究。
 
-The final research model is **M9 (ranking stage)**, a hierarchical stock ranker combining a frozen commodity-state LightGBM model and a stock LSTM + MLP. M6 is its tree-model benchmark; M12 is the commodity-sequence neural benchmark.
+最终研究模型为 **M9（排序阶段）**，采用冻结的商品状态 LightGBM 与个股 LSTM + MLP 组成分层选股模型。M6 为树模型对照，M12 为商品时序神经网络对照。
 
-## Research Motivation
+## 研究动机
 
-Commodity producers have overlapping exposures to underlying markets. Commodity returns may contain common industry information, while stock prices, valuation factors and financial statements differentiate firms. Directly feeding all signals to one network may not generalize across market regimes. The research therefore progressed from absolute stock-return regression and feature ablations to per-stock exposure factors, pooled cross-sectional ranking and hierarchical selection.
+商品生产企业对不同商品市场的风险暴露存在重叠。商品收益率可能包含行业共同信息，股票价格、估值因子及财务报表则有助于区分公司之间的差异。将全部信号直接输入同一个神经网络，可能难以适应不同的市场环境。因此，本研究从个股绝对收益率回归和特征消融实验，逐步发展至公司商品风险暴露因子、全股票池截面排序及分层选股方法。
 
-## Research Questions
+## 研究问题
 
-- Does commodity information improve future stock-return prediction relative to stock-only information and simple historical-mean benchmarks?
-- Do company-specific commodity exposures provide incremental cross-sectional information?
-- Can separate commodity-group and stock-level ranking improve the head of the ranked stock universe?
-- Does a sequence model of commodity states improve on a static commodity model, and do the improvements survive changes in evaluation dates and stock membership?
+- 相较于仅使用股票信息的模型和简单历史均值基准，商品信息能否提高未来股票收益率的预测能力？
+- 公司特定的商品风险暴露能否提供额外的截面预测信息？
+- 分离商品组间排序与个股组内排序，能否改善股票池的头部选股表现？
+- 商品状态时序模型能否优于静态商品模型？相关改善能否在评价日期与股票池成员变化后保持稳定？
 
-## Dataset Construction
+## 数据集构建
 
-| Item | Final ranking study |
+| 项目 | 最终排序研究 |
 |---|---|
-| Original stock universe | 66 A-share stocks |
-| Mapped universe | 49 stocks, 79 stock–commodity links |
-| Commodities | Brent, SC crude, natural gas, coking coal, copper, gold, lead, zinc |
-| Mutually exclusive mapping combinations | 11 |
-| Horizon | 60 A-share market trading sessions |
-| Train | 2021–2023, 31,720 stock/date rows |
-| Validation | 2024, 8,871 rows, 182 prediction dates |
-| Cross-year evaluation | 2025, 8,851 rows, 183 prediction dates |
+| 原始股票池 | 66 只 A 股股票 |
+| 有商品映射的股票池 | 49 只股票，79 条股票—商品关联 |
+| 商品种类 | Brent 原油、SC 原油、天然气、焦煤、铜、黄金、铅、锌 |
+| 互斥商品映射组合 | 11 个 |
+| 预测周期 | 60 个 A 股市场交易日 |
+| 训练集 | 2021—2023 年，31,720 条股票日期样本 |
+| 验证集 | 2024 年，8,871 条样本，182 个预测日 |
+| 跨年度评价集 | 2025 年，8,851 条样本，183 个预测日 |
 
-The price inputs use historical stock bars and backward-adjusted close, domestic continuous futures returns with contract-roll handling, and native Brent/Henry Hub spot observations. The pipeline uses one A-share market calendar and keeps label endpoints inside the corresponding split. The 2020 period supplies historical warm-up. The original company/commodity mapping uses the fixed research assumption recorded in [reference snapshots](docs/reference/commodity_mapping_snapshot.csv); historical business evidence is not fully date-by-date verified.
+行情输入使用股票历史行情及后复权收盘价、经过换月处理的国内期货连续收益率，以及 Brent 原油和 Henry Hub 天然气的原始现货报价。数据流程采用统一的 A 股市场交易日历，并保证标签终点位于对应的数据集划分内。2020 年数据用于历史窗口预热。原有公司与商品映射沿用[参考映射快照](docs/reference/commodity_mapping_snapshot.csv)中记录的固定研究假设，历史业务关联证据尚未逐日完整核验。
 
-Financials come from official report extraction and audited PIT field versions. Financial records become usable on the first market session after disclosure. Unverified fields remain missing. Market states use source and availability dates strictly earlier than the prediction date, following the original conservative daily availability rule.
+基本面数据来自官方财报提取及经过审计的 PIT 历史字段版本。财务信息从披露后的第一个市场交易日起可用，未核验字段保留缺失。商品市场状态采用严格早于预测日的来源日期和可用日期，遵循既有的保守日级可得性规则。
 
-## Feature Engineering
+## 特征工程
 
-- Stock sequence: 60 sessions × 6 features (1-, 20- and 60-day adjusted returns, 20-day return volatility, log amount and turnover). The sequence mask handles unavailable observations.
-- Original quantitative factors (12): four valuation ratios, momentum/reversal, liquidity and volatility. M1 and M8/M9 additionally use 20-day stock momentum.
-- Six fundamental factors: reported ROE, gross margin, parent net margin, debt ratio, current ratio and cash ratio. M1/M8/M9 use the latest PIT report. Earlier absolute-return models use four consecutive reports with masks.
-- Five commodity-state factors: momentum at 5, 20 and 60 native observations, 20-day volatility and deviation from the 20-day moving average.
-- Five company exposure factors: 120-day beta, 60-day correlation, beta change, exposure momentum and stock deviation. Rolling beta/correlation require valid interval-aligned returns. Multi-commodity exposures are calculated per commodity then averaged equally.
+- 股票量价序列：60 个交易日 × 6 个特征，包括 1 日、20 日和 60 日复权收益率、20 日收益率波动率、成交额对数以及换手率。序列 mask 用于处理不可用的历史观测。
+- 原有量化因子（12 项）：四个估值比率、动量与反转、流动性及波动率。M1、M8 和 M9 额外使用股票 20 日动量。
+- 基本面因子（6 项）：披露的 ROE、毛利率、归母净利率、资产负债率、流动比率及现金比率。M1、M8 和 M9 使用最近一期符合 PIT 要求的财报，早期绝对收益率模型使用连续四期财报及对应 mask。
+- 商品状态因子（5 项）：基于原生商品行情的 5 日、20 日和 60 日动量、20 日波动率及相对 20 日移动平均线的偏离度。
+- 公司商品风险暴露因子（5 项）：120 日 Beta、60 日相关系数、Beta 变化、暴露动量及股票偏离度。滚动 Beta 和相关系数要求使用实际时间区间对齐的有效收益率。多商品暴露因子先分别计算，再对各关联商品等权平均。
 
-The ranking dataset retains 28 raw factors, with `stock_mom_20` used as an additional control. M8/M9 take the same 19 static features as M1 (13 quantitative, 6 fundamental), concatenated with 19 validity masks. Static clipping at training 1%/99% and standardized values use training-only statistics. Stock and commodity sequence scalers also use training-only observations. LightGBM retains NaNs natively.
+排序数据集保留 28 个原始因子，并使用 `stock_mom_20` 作为额外控制变量。M8 和 M9 使用与 M1 相同的 19 个静态特征（13 个量化因子和 6 个基本面因子），与 19 个有效性 mask 拼接。静态因子的 1%/99% 分位数截尾参数及标准化参数均仅使用训练集拟合。股票及商品时序标准化参数亦仅使用训练期观测拟合。LightGBM 使用原生缺失值处理机制。
 
-Absolute return is adjusted close at t+60 divided by adjusted close at t, minus one. The ranking target is computed each day among eligible mapped stocks: 2 × (average ascending rank − 1)/(N − 1) − 1. Ties receive average ranks.
+绝对收益率定义为 t+60 日复权收盘价除以 t 日复权收盘价后减 1。排序标签在每个预测日的有效映射股票池内计算：
 
-## Model Architecture
+2 ×（平均升序排名 − 1）/（N − 1）− 1。
 
-| Ranking model ID | Commodity primary key | Individual stock secondary key |
+并列收益率采用平均排名。
+
+## 模型架构
+
+| 排序阶段模型编号 | 商品第一排序键 | 个股第二排序键 |
 |---|---|---|
-| M6 | M4, 200-tree commodity-state LightGBM | M1, 200-tree LightGBM (19 factors) |
-| M8 | M4 | MLP, 38 → 64 → 32 → 1 (epoch 1) |
-| **M9** | **M4** | **LSTM(6,32) + static MLP(38,64,32), fusion 64 → 32 → 1 (epoch 11)** |
-| M12 | Commodity LSTM(5,16), 20-state sequence, head 16 → 8 → 1 (epoch 17) | Same frozen M9 stock network |
+| M6 | M4，200 棵树的商品状态 LightGBM | M1，200 棵树的 LightGBM（19 个因子） |
+| M8 | M4 | MLP，38 → 64 → 32 → 1（第 1 轮） |
+| **M9** | **M4** | **LSTM(6,32) + 静态 MLP(38,64,32)，融合层 64 → 32 → 1（第 11 轮）** |
+| M12 | 商品 LSTM(5,16)，20 步商品状态序列，预测头 16 → 8 → 1（第 17 轮） | 与 M9 相同的冻结个股网络 |
 
-M9 has 11,809 trainable stock-network parameters; M4 is frozen. M12's commodity encoder has 1,617 parameters and is shared with M10/M11. Dropout is 0.1 in the neural rankers.
+M9 的个股网络包含 11,809 个可训练参数，M4 保持冻结。M12 的商品编码模型包含 1,617 个参数，并由 M10、M11 共同使用。神经网络排序模型使用 0.1 的 Dropout。
 
-Earlier absolute-return models are named by actual configuration keys (`factor_mlp`, `stock_lstm`, `stock_factor`, `stock_factor_commodity`, `stock_factor_fundamental`, `full_model`), and their historic M1–M6 numbering refers to a different experiment. See [model IDs and reproduction](docs/reproduction.md).
+早期绝对收益率模型通过实际配置名称区分（`factor_mlp`、`stock_lstm`、`stock_factor`、`stock_factor_commodity`、`stock_factor_fundamental`、`full_model`）。该阶段历史上的 M1–M6 编号属于不同的实验。详见[模型编号及复现说明](docs/reproduction.md)。
 
-## Hierarchical Ranking Framework
+## 分层选股框架
 
 ```mermaid
 flowchart TD
-    C["Five commodity-state factors"] --> M4["Frozen commodity LightGBM M4"]
-    S["60 × 6 stock sequence + mask"] --> L["Stock LSTM → 32"]
-    F["19 factors + 19 masks"] --> P["Static MLP → 32"]
-    L --> J["Fusion → stock score"]
+    C["5 个商品状态因子"] --> M4["冻结的商品 LightGBM M4"]
+    S["60 × 6 股票量价序列 + mask"] --> L["股票 LSTM → 32"]
+    F["19 个因子 + 19 个 mask"] --> P["静态 MLP → 32"]
+    L --> J["融合层 → 个股得分"]
     P --> J
-    M4 --> R["Lexicographic ranking"]
+    M4 --> R["字典序分层排序"]
     J --> R
-    R --> T["Daily Top-K, fractional tie weights"]
+    R --> T["每日 Top-K，并列权重分摊"]
 ```
 
-The primary score is shared within each mutually exclusive commodity-mapping combination. Stocks are sorted descending by the primary score and then by secondary score when primary scores tie; exact double ties use average ranks. Top-K boundary ties share the remaining nominal slots equally. The neural stock ranker does not update M4. See `data/commodity/exposure_hierarchical_ranking.py`.
+同一个互斥商品映射组合内部共享商品第一排序得分。首先按第一排序键降序排列，第一排序键相同时按个股第二排序键降序排列。两种得分均相同时使用平均排名。Top-K 边界存在并列时，剩余名额由并列股票等权分摊。个股神经网络训练期间 M4 保持冻结。相关实现见 `data/commodity/exposure_hierarchical_ranking.py`。
 
-## Experimental Setup
+## 实验设置
 
-Early regression models predict absolute 60-session returns using independent commodity pools, with MSE, MAE, RMSE, RankIC and out-of-sample R² against historical mean. Multi-horizon, capacity, dropout, data-window and commodity-lookback experiments explored generalization.
+早期回归模型在各商品股票池内独立预测未来 60 个交易日的绝对收益率，使用 MSE、MAE、RMSE、RankIC 和相对历史均值的样本外 R² 进行评价。通过不同预测周期、网络容量、Dropout、训练数据窗口与商品历史输入长度实验，研究模型的泛化能力。
 
-The final rankers share a deduplicated stock pool. LightGBM uses regression on normalized ranks (fixed 200 trees in the later comparison). M8/M9 use AdamW, learning rate 0.001, weight decay 0.0001, batch 128, gradient clipping 1.0, seed 42 and 100 epochs. Best checkpoint selection is validation hierarchical RankIC. M10–M12 use a shared commodity LSTM trained with stock-count weighted group/date MSE; the best epoch maximizes the mean of the three validation hierarchical RankICs. No 2025 outcome is used to choose these checkpoints.
+最终排序模型使用去重后的共享股票池。LightGBM 对归一化收益率排名执行回归（后续对照固定为 200 棵树）。M8 和 M9 使用 AdamW，学习率为 0.001，Weight Decay 为 0.0001，Batch Size 为 128，梯度裁剪为 1.0，随机种子为 42，共训练 100 轮。依据验证集分层 RankIC 选择最佳 checkpoint。M10–M12 共享一个商品 LSTM，按照组内股票数量加权计算商品组合日期的 MSE，并以三个模型在验证集上的分层 RankIC 均值最高为模型选择标准。2025 年的结果未用于选择这些 checkpoint。
 
-Evaluation uses daily cross-sectional Spearman and non-annualized RankICIR, Top5/Top10 returns relative to the contemporaneous equal-weight stock pool, exact group/within-group RankIC decomposition, 60 offset non-overlapping evaluations and leave-one-stock-out sensitivity tests.
+评价指标包括每日截面 Spearman 相关系数、非年化 RankICIR、相对于当日股票池等权收益的 Top5/Top10 超额收益，以及精确的组间和组内 RankIC 分解、60 种非重叠起始偏移量评价和逐股剔除敏感性检验。
 
-## Main Results
+## 主要实验结果
 
-Earlier absolute-return frozen model results in 2025 were below the historical-mean benchmark for all eight commodities. The subsequent ranking experiments show a different tradeoff.
+早期绝对收益率模型的 2025 年冻结评价结果中，全部 8 种商品均未超过历史均值基准。后续排序实验呈现不同的指标表现。
 
-| Model | 2024 RankIC | 2024 Top5 excess | 2025 RankIC | 2025 Top5 excess | 2025 Top10 excess |
+| 模型 | 2024 RankIC | 2024 Top5 超额 | 2025 RankIC | 2025 Top5 超额 | 2025 Top10 超额 |
 |---|---:|---:|---:|---:|---:|
 | M6 | 0.0433 | 3.75% | 0.0343 | 4.67% | 1.66% |
 | M8 | 0.0358 | 2.08% | 0.0435 | 4.44% | 1.60% |
@@ -96,13 +100,13 @@ Earlier absolute-return frozen model results in 2025 were below the historical-m
 | M11 | 0.0510 | -3.23% | 0.0743 | -1.25% | -1.54% |
 | M12 | 0.0523 | -2.32% | **0.0851** | 1.14% | -0.59% |
 
-M9 has the strongest two-year equal-weight Top5/Top10 excess in this particular comparison. Commodity LSTM improves whole-pool RankIC but performs worse in selecting the highest-return groups and Top-K stocks. Removing two large contributors substantially reduces the observed excess. These are descriptive results; overlapping 60-session outcomes are not realized portfolio compounding.
+在本次比较中，M9 的两年度等权平均 Top5 和 Top10 超额收益最高。商品 LSTM 提高了全池 RankIC，但在最高收益商品组及 Top-K 股票选择方面表现较弱。同时剔除两只主要正收益贡献股票后，观察到的超额收益明显下降。这些结果属于描述性研究，重叠的 60 日收益结果不构成实际投资组合的复利收益。
 
-See [selected results and frozen configuration records](docs/results/README.md). The supplied final report should be added at `docs/Finatent_Report.md`; see [research documentation](docs/README.md).
+完整结果和配置参见[代表性实验结果与冻结配置记录](docs/results/README.md)。最终研究报告应放在 `docs/Finatent_Report.md`，详见[研究文档说明](docs/README.md)。
 
-## Installation
+## 环境安装
 
-Run from the repository root, using Python 3.13 (the research environment):
+在仓库根目录运行以下命令。研究环境使用 Python 3.13。
 
 ```bash
 python3 -m venv .venv
@@ -110,15 +114,17 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-CPU, Apple MPS and CUDA are supported where available. LightGBM requires its native runtime (on macOS, install the OpenMP runtime if required). Requirements declare direct packages; a complete lockfile is not currently available. The financial extraction workflow also contains macOS PDFKit/Swift verification utilities. For the optional company research agent, copy `.env.example` to `.env`, supply your own API key and run `python main.py 600519.SH`.
+支持 CPU、Apple MPS 和 CUDA（取决于实际设备）。LightGBM 需要其原生运行库，在 macOS 上必要时需安装 OpenMP 运行库。依赖文件声明了直接使用的软件包，目前尚未提供完整的版本锁定文件。财报提取流程也包含基于 macOS PDFKit/Swift 的核验工具。若需要使用公司研究 Agent，将 `.env.example` 复制为 `.env`，填写自己的 API Key 后运行 `python main.py 600519.SH`。
 
-## Data Preparation
+## 数据准备
 
-Large source and derived datasets, financial PDFs, checkpoints and full experiment outputs stay local. A fresh clone is not self-contained for real-data tests or frozen inference. Coordinate a read-only artifact handoff with the research owner, preserving the relative paths and recorded hashes. [Data preparation and exact reproduction steps](docs/reproduction.md) lists the required artifacts and available commands for data builders. The [original commodity data notes](data/commodity/README.md) give further collection and audit details.
+大规模原始数据和处理后数据、财报 PDF、checkpoint 及完整实验输出均存放在本地。新克隆仓库需要额外的数据及模型产物才能运行真实数据测试和冻结模型推理。请与研究负责人协调只读交接所需产物，并保持原有相对路径和记录的哈希值。
 
-## Training and Evaluation
+[数据准备与精确复现指南](docs/reproduction.md)列出了必需产物和可用的数据构建命令。[原商品数据说明](data/commodity/README.md)提供进一步的数据采集与审计细节。
 
-Run only after the prerequisites in the reproduction guide exist, in a fresh artifact workspace so original experiments are preserved.
+## 训练与评价
+
+在满足复现指南中的全部前置条件后运行以下命令。请使用新的实验产物工作区，以保留原有实验结果。
 
 ```bash
 python -m unittest discover -s tests -v
@@ -131,30 +137,30 @@ python -m models.commodity.exposure_commodity_lstm_frozen_2025 --device cpu
 python -m models.commodity.exposure_commodity_lstm_frozen_report
 ```
 
-For exact device-level reproduction of the original neural predictions use `--device mps` on a compatible Mac. The frozen evaluation commands enforce saved input hashes and reject existing output directories. A fresh retraining may produce different hashes; the code records and checks the weights and artifacts belonging to the selected run. Commands and upstream LightGBM order are documented in the [reproduction guide](docs/reproduction.md).
+如需在设备层面精确复现原神经网络预测，请在兼容的 Mac 上使用 `--device mps`。冻结评价命令会检查已保存输入的哈希值，并拒绝覆盖已有输出目录。重新训练可能产生不同的哈希值，代码会记录并核验对应实验的模型权重和产物。完整命令及上游 LightGBM 实验执行顺序参见[复现指南](docs/reproduction.md)。
 
-## Project Structure
+## 项目目录结构
 
 ```text
-config/                    Data, legacy regression and final ranker settings
-data/historical/           Raw market providers and historical normalization
-data/pipeline/             Original industry-screening feature pipeline
-data/commodity/            Commodity data, mapping, PIT, Dataset and rating features
-  fundamental_v2/          Report extraction and versioned PIT source scripts
-  exposure_*.py            Final factor dataset and ranking/robustness components
-models/screening/          Original industry-screening models
-models/commodity/          Return regressors and final exposure rankers
-tests/                     Synthetic and real-artifact regression tests
-docs/                      Research navigation, compact results and references
-workflows/company_research/ Company agent orchestration
-tools/, schemas/          Agent tools and structured output types
-experiments/               Local generated artifacts (ignored)
+config/                    数据、早期回归及最终排序模型配置
+data/historical/           原始行情数据源及历史数据标准化
+data/pipeline/             早期行业筛选特征处理流程
+data/commodity/            商品数据、映射、PIT、Dataset 及排序特征
+  fundamental_v2/          财报提取及 PIT 历史版本构建脚本
+  exposure_*.py            最终因子数据集、排序及稳健性评价组件
+models/screening/          早期行业筛选模型
+models/commodity/          收益率回归模型及最终暴露因子排序模型
+tests/                     构造样本及真实产物回归测试
+docs/                      研究文档、关键结果及参考资料
+workflows/company_research/ 公司研究 Agent 工作流
+tools/, schemas/          Agent 工具及结构化输出类型
+experiments/               本地实验产物（已加入忽略规则）
 ```
 
-## Limitations
+## 研究局限性
 
-The stock universe is small, commodity mappings are fixed research assumptions, and disclosure/release evidence is incomplete for some historical observations. Overlapping labels and offset/stock-removal analyses are dependent. Validation-based selection and repeated 2025 exploration prevent a claim of independent confirmation. Positive Top-K excess is highly concentrated in a few stocks. No trading transaction costs or executable portfolio backtest are included.
+股票池规模较小，商品映射采用固定研究假设，部分历史观测缺乏完整的披露时间与行情发布时间证据。重叠标签、不同偏移量评价及逐股剔除分析之间存在统计依赖。使用验证集选择模型及对 2025 年数据开展多轮探索分析，限制了独立确认预测能力的结论。正向 Top-K 超额收益高度集中于少数股票。本研究尚未纳入交易成本及可执行的投资组合回测。
 
-## Future Work
+## 后续研究方向
 
-Validate mappings and release timestamps with additional historical evidence, assess broader universes and genuinely unseen market periods, and study the relationship between group-ranking calibration, head selection and exposure concentration. Retain explicit artifact manifests and synchronized preprocessing for future experiments.
+使用更多历史证据核验商品映射和实际发布时间，在更大的股票池及真正未使用的市场时期检验模型，并进一步研究组间排序校准、头部选股与风险暴露集中度之间的关系。后续实验继续保留明确的产物清单，并确保预处理口径一致。
